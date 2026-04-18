@@ -1,0 +1,30 @@
+name: Keep EduSense API Alive
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping EduSense API
+        run: |
+          echo "Pinging EduSense API..."
+          response=$(curl -s -o /dev/null -w "%{http_code}" \
+            https://edusense-09-edusense-api.hf.space/health \
+            --max-time 300)
+          echo "Response code: $response"
+          if [ "$response" = "200" ]; then
+            echo "Server is alive!"
+          else
+            echo "Server returned: $response"
+          fi
+
+      - name: Wait and verify
+        run: |
+          echo "Waiting 60 seconds..."
+          sleep 60
+          curl -s https://edusense-09-edusense-api.hf.space/health
+          echo "Done!"
